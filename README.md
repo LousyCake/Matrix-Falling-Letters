@@ -1,69 +1,106 @@
-# Matrix-Style Falling Letters Simulation
+# Matrix-Falling-Letters
 
-Simulate the iconic Matrix-style falling letters animation using Go (Golang) and the [gg](https://pkg.go.dev/github.com/fogleman/gg) graphics library.
+A terminal-independent visual simulation that renders falling character streams and fading trails into PNG frames using Go.
 
 ## Overview
 
-This Go program generates a mesmerizing simulation of characters falling like raindrops in the Matrix movie. Each character leaves a fading trail as it descends, creating a visually appealing effect.
+The program maintains a collection of animated character particles. Each frame updates particle positions and opacity, draws the characters and their trails onto an image context, and saves the resulting frame as a PNG file.
+
+The current implementation uses a fixed-size canvas and a bounded frame loop. It can also be stopped early by pressing Enter in the terminal.
 
 ## Features
 
-- **Customizable Parameters**: Easily adjust simulation parameters such as the number of particles, fall speed range, trail length, and more.
-- **Dynamic Character Changes**: Characters in the falling trail dynamically change every few frames, adding variety to the display.
-- **Frame Saving**: Save each frame as a PNG file to analyze or create GIFs from the simulation.
-- **Video Generation**: Combine saved frames into a video using [ffmpeg](https://ffmpeg.org/) to share the entire simulation.
+- 800 × 600 rendering canvas.
+- 100 independently moving character particles.
+- Randomized character selection and fall speeds.
+- Fading particle trails.
+- PNG frame output.
+- Configurable simulation constants in `main.go`.
 
-## Dependencies
+## Technology
 
-- [gg](https://pkg.go.dev/github.com/fogleman/gg): A 2D graphics library for Go.
+- **Language:** Go
+- **Graphics:** [gg](https://github.com/fogleman/gg)
+- **Output:** PNG image sequence
+- **Optional video assembly:** [FFmpeg](https://ffmpeg.org/)
 
-## Installation
+## Repository structure
 
-1. Install the required dependency:
+```text
+Matrix-Falling-Letters/
+├── main.go
+├── matrix.mp4
+├── README.md
+└── LICENSE
+```
 
-    ```
-    go get -u github.com/fogleman/gg
-    ```
+The generated `output/` directory is created locally when running the simulation; it is not included in the repository.
 
-2. Clone the repository:
+## Prerequisites
 
-    ```
-    git clone <repository_url>
-    ```
+- Go installed and available on your `PATH`.
+- Git.
+- FFmpeg only if you want to assemble the generated frames into a video.
 
-3. Run the simulation:
+## Setup
 
-    ```
-    go run main.go
-    ```
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/LousyCake/Matrix-Falling-Letters.git
+   cd Matrix-Falling-Letters
+   ```
+
+2. Initialize a Go module:
+
+   ```bash
+   go mod init github.com/LousyCake/Matrix-Falling-Letters
+   ```
+
+3. Install the graphics dependency:
+
+   ```bash
+   go get github.com/fogleman/gg
+   ```
+
+4. Create the frame output directory:
+
+   ```bash
+   mkdir -p output
+   ```
+
+## Run
+
+```bash
+go run main.go
+```
+
+The program writes numbered PNG frames to `output/`. The simulation is configured for a maximum of 200 frames and targets approximately 30 frames per second. Press Enter in the terminal to stop it early.
 
 ## Configuration
 
-Adjust the simulation parameters by modifying the constants in the `main.go` file:
+The simulation parameters are constants near the top of `main.go`.
 
-- `numParticles`: Number of falling particles.
-- `minFallSpeed` and `maxFallSpeed`: Range of falling speeds.
-- `fadeRate`: Rate at which the characters fade.
-- `trailLength`: Length of the fading trail.
-- `outputDir`: Directory to save simulation frames.
+| Parameter | Purpose |
+|---|---|
+| `width`, `height` | Output canvas dimensions |
+| `maxFrames` | Maximum number of frames |
+| `numParticles` | Number of falling characters |
+| `minFallSpeed`, `maxFallSpeed` | Particle speed range |
+| `fadeRate` | Particle opacity reduction |
+| `trailLength` | Maximum stored trail points |
+| `outputDir` | Directory used for generated frames |
 
-## Usage
+## Assemble frames into a video
 
-1. Run the simulation and press 'Enter' to stop it.
-2. Frames are saved in the specified `output` directory.
+With FFmpeg installed, run the following command from the repository root:
 
-## Generating a Video
-
-To combine the saved frames into a video, you can use a tool like [ffmpeg](https://ffmpeg.org/). Here is an example command:
-
+```bash
+ffmpeg -framerate 30 -i output/frame_%03d.png -c:v libx264 -pix_fmt yuv420p matrix_animation.mp4
 ```
-ffmpeg -framerate 30 -i output/frame_%03d.png -c:v libx264 -r 30 -pix_fmt yuv420p matrix_animation.mp4
-```
-Adjust the input and output filenames as needed. This command assumes a frame rate of 30 frames per second, matching the simulation's frame rate. 
 
-Now you should have a video file (matrix_animation.mp4) capturing the entire Matrix-style falling letters simulation.
+Ensure the output directory contains the expected numbered frames before running the command.
 
 ## License
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-Feel free to customize the content further based on your project's specific details.
+See [LICENSE](./LICENSE) for license terms.
